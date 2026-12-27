@@ -72,7 +72,8 @@ export default class GraphQLNode {
     }
     // 日時が同じときも、中身を比べて、違えば重ねる項目の名前。(モデルごとに、上書きして指定する)
     // 関連が変わっても、親の updatedAt が動かない項目のため。(yanqirenshi/SOGH.next#51)
-    // いまは、Issue の projectItems だけ。(Issue をプロジェクトに足す・外すとき、Issue の updatedAt が動かない)
+    // いまは、Issue の projectItems (Issue をプロジェクトに足す・外すとき、Issue の updatedAt が動かない) と、
+    // ProjectV2 の fields。(yanqirenshi/SOGH.next#128)
     sameTimeKeys () {
         return [];
     }
@@ -91,6 +92,7 @@ export default class GraphQLNode {
     //
     // sameTimeKeys() の項目 (Issue の projectItems) は、関連が変わっても、親の updatedAt が動かない。
     // そのため、日時が同じでも、来た値と手元の値の中身 (JSON) を比べて、違えば、来た値で重ねる。(yanqirenshi/SOGH.next#51)
+    // ProjectV2 の fields も、同じように重ねる。(yanqirenshi/SOGH.next#128)
     // 中身が同じときは、重ねない。(変更の無い取り直しで、core を作り直さないため)
     // 'refreshed' は、手元にある項目を、日時が同じなのに上書きしたことを表す。('filled' は、手元に無い項目を足しただけ)
     //

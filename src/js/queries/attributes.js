@@ -13,6 +13,8 @@
 //   4. 部品が返すのは、その型の項目だけ。{ } では囲まない。(囲むのは、呼ぶ側) (yanqirenshi/SOGH.next#74)
 //   5. 部品の名前は、小文字で始まり、途中が大文字。(例: projectV2ItemFieldValues) (yanqirenshi/SOGH.next#74)
 //   6. 入れ子の件数の上限 (fieldValues・その中の labels と pullRequests) は、NESTED_LIMIT の 1 か所で決める。(yanqirenshi/SOGH.next#75)
+//   7. ProjectV2 の fields は、どのクエリも、PROJECT_FIELDS_LIMIT 個まで、projectV2Fields() の項目を取る。
+//      (数や項目が違うと、フィールドの一覧が、取り方によって変わるため。yanqirenshi/SOGH.next#128)
 
 /* ****************************************************************
  * 件数
@@ -21,6 +23,10 @@
 // 入れ子の件数の上限。(ProjectV2Item の fieldValues と、その中の labels・pullRequests)
 // どのクエリも、この値を使う。上限を超えた分は、取れない。(取れた分だけをモデルにする。yanqirenshi/SOGH.next#30)
 export const NESTED_LIMIT = 30;
+
+// ProjectV2 の fields (プロジェクトのフィールドの一覧) の件数の上限。
+// どのクエリも、この値を使う。100 個は、GitHub が 1 回で返せる数の上限。上限を超えた分は、取れない。(yanqirenshi/SOGH.next#128)
+export const PROJECT_FIELDS_LIMIT = 100;
 
 /* ****************************************************************
  * ページ送り

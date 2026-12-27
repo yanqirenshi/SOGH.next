@@ -3313,7 +3313,8 @@
                     "pageInfo の hasNextPage が false になるまで、100 件ずつ繰り返して、すべてのアイテムを取得する。(0.4.2 から。yanqirenshi/SOGH.next#64。それまでは、先頭の 100 件だけだった)",
                     "ページ送りは、クエリの変数 after で行う。(1 回めは null、2 回め以降は前の回の endCursor。0.5.0 から。yanqirenshi/SOGH.next#63)",
                     "2 回め以降も、ProjectV2 の項目 (fields など) を毎回取り直す。",
-                    "応答の ProjectV2 そのもの (fields を含む) は、Pool に入れない。(アイテムの project は、Matchmaker が Pool に入れる)",
+                    "応答の ProjectV2 そのもの (fields・creator・owner を含む) も、Pool に入れる。アイテムが 0 個のときも入れる。(0.5.0 から。それまでは、入れていなかった。yanqirenshi/SOGH.next#128)",
+                    "応答の items は 1 ページ分だけなので、ProjectV2 の core には入れない。(アイテムは、ProjectV2 の itemsInPool() で読む)",
                     "number は、数値にしてから送る。(文字列でも渡せる)",
                     "失敗したときは、GitHubError を投げる。(途中のページで失敗したときも、途中まで集めた分は返さない。0.5.0 から。それまでは、エラーを戻り値として返していた。yanqirenshi/SOGH.next#61)",
                     "最後のページまで取り終えたら、その ProjectV2 の Item (Item の core の project の id で見る) のうち、今回取れなかったものを、Pool から消す。(Pooler の removeProjectV2ItemsExcept(project_id, ids)。0.5.0 から。yanqirenshi/SOGH.next#108)",
@@ -3365,7 +3366,8 @@
                     "pageInfo の hasNextPage が false になるまで、100 件ずつ繰り返して、すべてのアイテムを取得する。(0.4.2 から。yanqirenshi/SOGH.next#64。それまでは、先頭の 100 件だけだった)",
                     "ページ送りは、クエリの変数 after で行う。(1 回めは null、2 回め以降は前の回の endCursor。0.5.0 から。yanqirenshi/SOGH.next#63)",
                     "2 回め以降も、ProjectV2 の項目 (fields など) を毎回取り直す。",
-                    "応答の ProjectV2 そのもの (fields を含む) は、Pool に入れない。(アイテムの project は、Matchmaker が Pool に入れる)",
+                    "応答の ProjectV2 そのもの (fields・creator・owner を含む) も、Pool に入れる。アイテムが 0 個のときも入れる。(0.5.0 から。それまでは、入れていなかった。yanqirenshi/SOGH.next#128)",
+                    "応答の items は 1 ページ分だけなので、ProjectV2 の core には入れない。(アイテムは、ProjectV2 の itemsInPool() で読む)",
                     "number は、数値にしてから送る。(文字列でも渡せる)",
                     "失敗したときは、GitHubError を投げる。(途中のページで失敗したときも、途中まで集めた分は返さない。0.5.0 から。それまでは、エラーを戻り値として返していた。yanqirenshi/SOGH.next#61)",
                     "最後のページまで取り終えたら、その ProjectV2 の Item (Item の core の project の id で見る) のうち、今回取れなかったものを、Pool から消す。(Pooler の removeProjectV2ItemsExcept(project_id, ids)。0.5.0 から。yanqirenshi/SOGH.next#108)",
@@ -5062,13 +5064,13 @@
                 "description": [
                     "merge(node) が、日時が同じで _reload が入っていないときにも、中身を比べて、違えば重ねる項目の名前を返す。",
                     "関連が変わっても、親の updatedAt が動かない項目のため。(yanqirenshi/SOGH.next#51)",
-                    "モデルごとに上書きして指定する。いまは、Issue が ['projectItems'] を返す。ほかのモデルは [] のまま。"
+                    "モデルごとに上書きして指定する。いまは、Issue が ['projectItems'] を、ProjectV2 が ['fields'] を返す。ほかのモデルは [] のまま。(fields は 0.5.0 から。yanqirenshi/SOGH.next#128)"
                 ],
                 "examples": [
                     "issue.sameTimeKeys();",
                     "// => [\"projectItems\"]",
                     "projectV2.sameTimeKeys();",
-                    "// => []"
+                    "// => [\"fields\"]"
                 ]
             },
             {
@@ -5086,7 +5088,7 @@
                         "'newer' … 来たノードのほうが新しく、来た項目を重ねた。",
                         "'same' … 日時が同じで、_reload が入っていたので、来た項目を重ねた。",
                         "'filled' … 手元に無い項目を足した。",
-                        "'refreshed' … 日時が同じで、sameTimeKeys() の項目 (Issue の projectItems) の中身が違ったので、その項目を重ねた。(手元に無い項目も一緒に足したときも、'refreshed')",
+                        "'refreshed' … 日時が同じで、sameTimeKeys() の項目 (Issue の projectItems・ProjectV2 の fields) の中身が違ったので、その項目を重ねた。(手元に無い項目も一緒に足したときも、'refreshed')",
                         "'kept' … 何もしなかった。",
                         "'always' … updatedAt を比べられず、来た項目を重ねた。"
                     ]
@@ -5109,7 +5111,7 @@
                     "日時が同じで、_reload が入っているときは、来た項目を重ねる。(_reload は変えない)",
                     "(今の core が、項目の少ないノードで、先に updatedAt だけ進んでいるかもしれないため。yanqirenshi/SOGH.next#34)",
                     "日時が同じで、_reload が入っていないとき、来たノードのほうが古いときは、手元に無い項目だけを足す。(手元の値は上書きしない)",
-                    "ただし、日時が同じで、_reload が入っていないときも、sameTimeKeys() の項目 (Issue の projectItems) は、来た値と手元の値の中身 (JSON。オブジェクトの項目の順番はそろえる) を比べて、違えば、来た値で重ねる。(関連が変わっても、親の updatedAt が動かない項目のため。yanqirenshi/SOGH.next#51)",
+                    "ただし、日時が同じで、_reload が入っていないときも、sameTimeKeys() の項目 (Issue の projectItems・ProjectV2 の fields) は、来た値と手元の値の中身 (JSON。オブジェクトの項目の順番はそろえる) を比べて、違えば、来た値で重ねる。(関連が変わっても、親の updatedAt が動かない項目のため。yanqirenshi/SOGH.next#51)",
                     "その項目の中身が同じときは、重ねない。(変更の無い取り直しで、core を作り直さないため) 来たノードに、その項目が無いときは、触らない。来たノードのほうが古いときは、上書きしない。",
                     "今の core とノードのどちらかに updatedAt が無いとき (null のときも) は、毎回、来た項目を重ねる。(_reload は入れない)",
                     "重ねる単位は、一番上の項目。(入れ子の中身までは重ねない)",
@@ -7377,6 +7379,29 @@
                 ]
             },
             {
+                "name": "sameTimeKeys",
+                "parameters": [],
+                "returnType": "any",
+                "visibility": "public",
+                "returns": {
+                    "name": "keys",
+                    "type": "String[]",
+                    "description": [
+                        "['fields']。"
+                    ]
+                },
+                "description": [
+                    "GraphQLNode の sameTimeKeys() を上書きして、fields を返す。(0.5.0 から。yanqirenshi/SOGH.next#128)",
+                    "そのため、merge(node) は、日時が同じときも、fields の中身を比べて、違えば、来た一覧で置き換える。(それまでは、いちど Pool に入った一覧が、あとから多く取っても、そのまま残っていた)",
+                    "少ない一覧で多い一覧を上書きしないように、fields を取るクエリは、どれも、同じ件数 (100 件まで)・同じ項目を取る。",
+                    "ほかの項目 (title など) は、日時が同じで、_reload が入っていないときは、これまでどおり上書きしない。"
+                ],
+                "examples": [
+                    "projectV2.sameTimeKeys();",
+                    "// => [\"fields\"]"
+                ]
+            },
+            {
                 "name": "initReadmeAttributes",
                 "parameters": [],
                 "returnType": "any",
@@ -7635,7 +7660,8 @@
                 },
                 "description": [
                     "ProjectV2 のフィールド (Title・Status・Assignees など) のノードを返す。",
-                    "fields を取得していないとき (fields を含まないクエリで取得したとき) は、エラーになる。"
+                    "fields を取るクエリは、どれも 100 件まで取る。(0.5.0 から。それまでは、クエリによって 10 件・20 件・30 件・100 件だった。yanqirenshi/SOGH.next#128)",
+                    "fields を取得していないとき (アイテムの project から作ったときなど) は []。(0.5.0 から。それまでは、エラーになった)"
                 ],
                 "examples": [
                     "projectV2.fields().map(field=> field.name);",

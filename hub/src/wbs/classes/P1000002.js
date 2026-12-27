@@ -50,6 +50,7 @@ function Overview ({ data }) {
             <P>{"_queries の値は、クエリの定義 { query, pick }。query(code) はクエリの文字列を、queryDefinition(code) は定義を返す。クエリの値は、GraphQL の variables で渡す。(yanqirenshi/SOGH.next#63・yanqirenshi/SOGH.next#65)"}</P>
             <P>{"asyncFetch… は、取得の部品 fetchNode(code, variables) (1 回送り、pick で取り出す)・fetchPages(code, variables, onPage, connectionOf) (最後のページまで取る)・connection2ids(connection, make) (一覧をモデルにして id の配列にする) で組み立てる。team の 2 つは、fetchProjectsV2OfTeam(code, team_id, callbacks) を使う。"}</P>
             <P>{"asyncFetchProjectV2ItemsByUserLoginProjectV2Number・ByOrg〜 は、最後のページまで取り終えたら、その ProjectV2 の Item のうち、今回取れなかったものを、Pooler の removeProjectV2ItemsExcept(project_id, ids) で Pool から消す。(途中で失敗したときは消さない。中身の Issue などは残す。0.5.0 から。yanqirenshi/SOGH.next#108)"}</P>
+            <P>{"この 2 つは、取った ProjectV2 (fields・creator・owner を含む) も、items を除いて Pool に入れる。(Item が 0 個のときも。0.5.0 から。それまでは、Item だけを入れていた。yanqirenshi/SOGH.next#128)"}</P>
             <Plane>{CODE}</Plane>
           </Section>
 

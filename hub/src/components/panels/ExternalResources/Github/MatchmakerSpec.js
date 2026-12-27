@@ -273,10 +273,11 @@ export default function MatchmakerSpec () {
                   <UL>
                     <LI>GitHub 側の変更が無いのに、取るたびに core を作り直すことを、避けるため。</LI>
                     <LI>例: <C>issue_by_id</C> で取った Issue を、<C>issue_by_org_repo_issue_number</C> で取り直すと、projectItems が足される。</LI>
-                    <LI>ただし、Issue の <C>projectItems</C> だけは、来た値と手元の値の中身 (JSON) を比べて、違えば、来た値で重ねる。(0.4.2 から。<IssueLink num="51"/>)</LI>
+                    <LI>ただし、Issue の <C>projectItems</C> は、来た値と手元の値の中身 (JSON) を比べて、違えば、来た値で重ねる。(0.4.2 から。<IssueLink num="51"/>)</LI>
                     <LI>Issue をプロジェクトに足す・外すときや、Item のフィールドの値を変えたとき、GitHub は Issue の updatedAt を動かさないため。(「7.5 (1) updatedAt が動かない変更」を見る)</LI>
-                    <LI>中身が同じときは、重ねない。来た node に <C>projectItems</C> が無いときは、触らない。来たほうが古いときは、上書きしない。</LI>
-                    <LI>この扱いをする項目は、モデルごとに <C>sameTimeKeys()</C> で指定する。(Issue は <C>projectItems</C>。ほかのモデルは無い)</LI>
+                    <LI>ProjectV2 の <C>fields</C> も、同じように重ねる。いちど Pool に入ったフィールドの一覧が、あとから取った一覧で置き換わるように。(0.5.0 から。<IssueLink num="128"/>)</LI>
+                    <LI>中身が同じときは、重ねない。来た node にその項目が無いときは、触らない。来たほうが古いときは、上書きしない。</LI>
+                    <LI>この扱いをする項目は、モデルごとに <C>sameTimeKeys()</C> で指定する。(Issue は <C>projectItems</C>、ProjectV2 は <C>fields</C>。ほかのモデルは無い)</LI>
                   </UL>
                 </LI>
                 <LI>来たほうが古いときは、手元の値を上書きしない。
@@ -297,7 +298,7 @@ export default function MatchmakerSpec () {
                 <LI>「updatedAt が無い、または null」は、手元と来た node の、どちらかに無いとき。</LI>
                 <LI>実装は、<C>GraphQLNode</C> の <C>merge(node)</C>。Pool の <C>ensure(node, makeInstance, updater)</C> が呼ぶ。
                   <UL>
-                    <LI><C>merge(node)</C> は、何をしたかを返す。(<C>newer</C>・<C>same</C>・<C>refreshed</C>・<C>filled</C>・<C>kept</C>・<C>always</C>。<C>refreshed</C> は、日時が同じで、Issue の <C>projectItems</C> を重ねたとき)</LI>
+                    <LI><C>merge(node)</C> は、何をしたかを返す。(<C>newer</C>・<C>same</C>・<C>refreshed</C>・<C>filled</C>・<C>kept</C>・<C>always</C>。<C>refreshed</C> は、日時が同じで、Issue の <C>projectItems</C> か、ProjectV2 の <C>fields</C> を重ねたとき)</LI>
                     <LI>core を変えるときは <C>core(v)</C> を通すので、Issue と ProjectV2 は、注釈を読み取り直す。</LI>
                   </UL>
                 </LI>

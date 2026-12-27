@@ -12,7 +12,7 @@ const query = `query ($teamId: ID!, $after: String) {
         edges {
           node {
             ${attr.projectV2()}
-            fields(first: 10) {
+            fields(first: ${attr.PROJECT_FIELDS_LIMIT}) {
               nodes {
                 ${attr.projectV2Fields()}
               }

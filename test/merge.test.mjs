@@ -410,7 +410,7 @@ test('Issue でないモデル (ProjectV2 の items) は、日時が同じなら
 
     assert.equal(project.merge({ __typename: 'ProjectV2', id: 'PVT_1', updatedAt: T1, items: items(['PVTI_1', 'PVTI_2']) }), 'kept');
     assert.deepEqual(project.items().map(item=> item.id()), ['PVTI_1']);
-    assert.deepEqual(project.sameTimeKeys(), []);
+    assert.deepEqual(project.sameTimeKeys(), ['fields']);
 });
 
 test('手元に projectItems が無いときは、これまでどおり、手元に無い項目として足す', ()=> {

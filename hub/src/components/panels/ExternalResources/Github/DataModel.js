@@ -281,6 +281,7 @@ export default function DataModel () {
                 </LI>
                 <LI>部品の名前は、小文字で始まり、途中が大文字。(例: <C>projectV2ItemFieldValues</C>。0.5.0 でそろえた。<C>yanqirenshi/SOGH.next#74</C>)</LI>
                 <LI>入れ子の件数の上限 (fieldValues と、その中の labels・pullRequests) は、<C>NESTED_LIMIT</C> の 1 か所で決める。(「5.5 件数の上限」を見る)</LI>
+                <LI>ProjectV2 の fields は、どのクエリも、<C>PROJECT_FIELDS_LIMIT</C> 件まで、<C>projectV2Fields()</C> の項目を取る。(取り方によって、フィールドの一覧が変わらないように。0.5.0 から。<C>yanqirenshi/SOGH.next#128</C>)</LI>
               </OL>
             </Section>
 
@@ -329,7 +330,12 @@ export default function DataModel () {
               <OL>
                 <LI>一覧は、1 回に 100 件。(<C>attributes.pagination()</C>。チームの ProjectV2 を Item 付きで取るクエリ (<C>projectsv2_with_items_by_team</C>) だけ、10 件)</LI>
                 <LI>Issue の assignees と labels は、10 件まで。</LI>
-                <LI>ProjectV2 の fields は、クエリによって 10 件まで、20 件まで、30 件まで、100 件まで。(30 件までの 2 個 (<C>projectv2items_by_〜</C>) は、数を <C>NESTED_LIMIT</C> で書いている)</LI>
+                <LI>ProjectV2 の fields は、どのクエリも 100 件まで。
+                  <UL>
+                    <LI>上限は、<C>attributes.js</C> の <C>PROJECT_FIELDS_LIMIT</C> (100) の 1 か所で決める。(GitHub が 1 回で返せる数の上限。<C>yanqirenshi/SOGH.next#128</C>)</LI>
+                    <LI>0.5.0 の前は、クエリによって、10 件まで・20 件まで・30 件まで・100 件までだった。</LI>
+                  </UL>
+                </LI>
                 <LI>ProjectV2Item の fieldValues は、どのクエリも 30 件まで。その中のラベルとプルリクエストも同じ。
                   <UL>
                     <LI>上限は、<C>attributes.js</C> の <C>NESTED_LIMIT</C> (30) の 1 か所で決める。(<C>yanqirenshi/SOGH.next#75</C>)</LI>

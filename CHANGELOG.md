@@ -6,7 +6,7 @@
 また、Sogh のメソッドから使われていないクエリを、すべて消しました。
 取得のクエリを、値を GraphQL の variables で渡す形に書き直し、`asyncFetch〜` が失敗したときは例外を投げるようにしました。
 あわせて、Projects (classic) のモデルや、Issue を作るための部品など、使われていない古いものを消しました。
-(yanqirenshi/SOGH.next#39・yanqirenshi/SOGH.next#61・yanqirenshi/SOGH.next#62・yanqirenshi/SOGH.next#63・yanqirenshi/SOGH.next#65・yanqirenshi/SOGH.next#66・yanqirenshi/SOGH.next#67・yanqirenshi/SOGH.next#68・yanqirenshi/SOGH.next#69・yanqirenshi/SOGH.next#70・yanqirenshi/SOGH.next#71・yanqirenshi/SOGH.next#73・yanqirenshi/SOGH.next#74・yanqirenshi/SOGH.next#75・yanqirenshi/SOGH.next#76・yanqirenshi/SOGH.next#77・yanqirenshi/SOGH.next#81・yanqirenshi/SOGH.next#82・yanqirenshi/SOGH.next#83・yanqirenshi/SOGH.next#84・yanqirenshi/SOGH.next#85・yanqirenshi/SOGH.next#86・yanqirenshi/SOGH.next#87・yanqirenshi/SOGH.next#89・yanqirenshi/SOGH.next#90・yanqirenshi/SOGH.next#91・yanqirenshi/SOGH.next#94・yanqirenshi/SOGH.next#95・yanqirenshi/SOGH.next#98・yanqirenshi/SOGH.next#99・yanqirenshi/SOGH.next#100・yanqirenshi/SOGH.next#101・yanqirenshi/SOGH.next#102・yanqirenshi/SOGH.next#103・yanqirenshi/SOGH.next#104・yanqirenshi/SOGH.next#105・yanqirenshi/SOGH.next#108・yanqirenshi/SOGH.next#111・yanqirenshi/SOGH.next#114・yanqirenshi/SOGH.next#117・yanqirenshi/SOGH.next#118・yanqirenshi/SOGH.next#119・yanqirenshi/SOGH.next#120・yanqirenshi/SOGH.next#122・yanqirenshi/SOGH.next#123・yanqirenshi/SOGH.next#124)
+(yanqirenshi/SOGH.next#39・yanqirenshi/SOGH.next#61・yanqirenshi/SOGH.next#62・yanqirenshi/SOGH.next#63・yanqirenshi/SOGH.next#65・yanqirenshi/SOGH.next#66・yanqirenshi/SOGH.next#67・yanqirenshi/SOGH.next#68・yanqirenshi/SOGH.next#69・yanqirenshi/SOGH.next#70・yanqirenshi/SOGH.next#71・yanqirenshi/SOGH.next#73・yanqirenshi/SOGH.next#74・yanqirenshi/SOGH.next#75・yanqirenshi/SOGH.next#76・yanqirenshi/SOGH.next#77・yanqirenshi/SOGH.next#81・yanqirenshi/SOGH.next#82・yanqirenshi/SOGH.next#83・yanqirenshi/SOGH.next#84・yanqirenshi/SOGH.next#85・yanqirenshi/SOGH.next#86・yanqirenshi/SOGH.next#87・yanqirenshi/SOGH.next#89・yanqirenshi/SOGH.next#90・yanqirenshi/SOGH.next#91・yanqirenshi/SOGH.next#94・yanqirenshi/SOGH.next#95・yanqirenshi/SOGH.next#98・yanqirenshi/SOGH.next#99・yanqirenshi/SOGH.next#100・yanqirenshi/SOGH.next#101・yanqirenshi/SOGH.next#102・yanqirenshi/SOGH.next#103・yanqirenshi/SOGH.next#104・yanqirenshi/SOGH.next#105・yanqirenshi/SOGH.next#108・yanqirenshi/SOGH.next#111・yanqirenshi/SOGH.next#114・yanqirenshi/SOGH.next#117・yanqirenshi/SOGH.next#118・yanqirenshi/SOGH.next#119・yanqirenshi/SOGH.next#120・yanqirenshi/SOGH.next#122・yanqirenshi/SOGH.next#123・yanqirenshi/SOGH.next#124・yanqirenshi/SOGH.next#128)
 
 ### 利用側への影響 (破壊的な変更です)
 
@@ -243,6 +243,18 @@
   - `sogh.query('update_issue_body')` で取っていた場合は、中身が変わります。(これまでは、Sogh のメソッドから使われていませんでした)
   - 値を、文字の置き換え (`@issue-data`) ではなく、GraphQL の variables (`$id: ID!`・`$body: String!`) で渡します。
   - Projects (classic) の項目 (`projectCards`) を取りません。戻りの Issue の項目は、`issue_by_id` と同じです。
+- プロジェクトのフィールドの一覧 (`ProjectV2` の `fields()`) が、取り方によって欠けないようにしました。(yanqirenshi/SOGH.next#128)
+  - これまでは、プロジェクトの一覧で取ると、先頭の 10 個だけでした。いちど Pool に入った一覧は、あとから多く取っても、置き換わりませんでした。
+  - プロジェクトの `fields` を取る 7 つのクエリは、どれも 100 個まで取ります。(これまでは、クエリによって 10 個・20 個・30 個・100 個でした。100 個は、GitHub が 1 回で返せる数の上限です)
+    - 数は、`src/js/queries/attributes.js` の `PROJECT_FIELDS_LIMIT` の 1 か所で決めます。
+    - 上限を超えた分は、これまでどおり、取れません。(ページ送りは、していません)
+  - クエリ `projectv2items_by_user_login_projectv2_number` は、フィールドの選択肢 (`options`) と、イテレーションの設定 (`configuration`) も取ります。(ほかの 6 つのクエリと、同じ項目にそろえました)
+  - 日時 (`updatedAt`) が同じときも、来たフィールドの一覧の中身が違えば、来た一覧で置き換えます。(ProjectV2 の `sameTimeKeys()` が `fields` を返します。Issue の `projectItems` と同じ扱いです。ProjectV2 のほかの項目の重ね方は、変わりません)
+  - Item を取る 2 つのメソッド (`asyncFetchProjectV2ItemsByUserLoginProjectV2Number`・`asyncFetchProjectV2ItemsByOrgLoginProjectV2Number`) は、取った ProjectV2 (`fields`・README など) も、Pool に入れます。Item が 0 個のときも、入れます。(これまでは、Item だけを入れていました)
+    - 取った `items` は、1 ページ分だけなので、ProjectV2 の中身には入れません。(Item は、これまでどおり、`itemsInPool()` で読めます)
+    - この 2 つのメソッドのクエリは、ProjectV2 の `creator` と `owner` も取ります。(ほかの 5 つのクエリと、同じ項目にそろえました。Item だけを取ったあとも、`creator()` を読む `sogh.href('project-v2', project)` と `ProjectV2Contents` が、落ちません)
+    - 戻り値 (取った Item の id の配列) は、変わりません。
+  - `fields()` は、`fields` を取っていない ProjectV2 (Item の `project` から作ったものなど) では、落ちずに、空の配列を返します。
 
 ### 足したもの
 

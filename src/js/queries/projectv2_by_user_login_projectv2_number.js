@@ -6,7 +6,7 @@ const query = `query ($login: String!, $number: Int!) {
   user(login: $login) {
     projectV2(number: $number) {
       ${attr.projectV2()}
-      fields(first: 100) {
+      fields(first: ${attr.PROJECT_FIELDS_LIMIT}) {
         nodes {
           ${attr.projectV2Fields()}
         }

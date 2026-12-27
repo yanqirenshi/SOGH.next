@@ -51,6 +51,7 @@ function Overview ({ data }) {
             <P>README に書いていない属性は、初めの値のまま。(priority()・readmeOwner()・type()・release() は '?'、action() などの文字列は ''、systems() は []。null では上書きしない。0.5.0 から。yanqirenshi/SOGH.next#90) 取り直しで README から属性が消えたときも、初めの値に戻る。</P>
             <Plane>{README_EXAMPLE}</Plane>
             <P>node2projectV2(node) は、Pool に入れる前に、Matchmaker の projectV2(node) で、入れ子で来た creator・owner・items もモデルにして Pool に入れる。</P>
+            <P>フィールドの一覧は、fields() で得る。(JSON のまま) fields を取るクエリは、どれも 100 件まで取る。日時が同じときも、中身が違えば、あとから取った一覧で置き換える。(sameTimeKeys() が ['fields'] を返す) fields を取っていないときは []。(0.5.0 から。yanqirenshi/SOGH.next#128)</P>
             <P>アイテムは、items() で ProjectV2Item のモデルの配列を得る。(ProjectV2 の中身に入っているアイテム)</P>
             <P>itemsInPool() は、items() と、別に取って Pool に入ったアイテム (core の project の id が、この ProjectV2 のもの) を合わせて返す。並び順は、items() のあとに、Pool に入った順。同じアイテムは 1 回だけ。取得はしない。(0.5.0 から。ProjectsV2 の部品の Item の表が読む。yanqirenshi/SOGH.next#102)</P>
             <P>別に取ったアイテムを選ぶ所は、Pooler の projectV2ItemsOf(project_id)。Item を取り直して外れたアイテムは Pool から消える (Sogh の asyncFetchProjectV2ItemsBy〜) ので、core の items に id が残っていても、items()・itemsInPool() には出ない。(yanqirenshi/SOGH.next#108)</P>

@@ -7,7 +7,7 @@ const query = `query ($org: String!, $number: Int!) {
     ${attr.organizationRef()}
     projectV2(number: $number) {
       ${attr.projectV2()}
-      fields(first: 20) {
+      fields(first: ${attr.PROJECT_FIELDS_LIMIT}) {
         nodes {
           ${attr.projectV2Fields()}
         }

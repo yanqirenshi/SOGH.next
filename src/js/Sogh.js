@@ -357,13 +357,15 @@ export default class Sogh extends Pooler {
     // ProjectV2 の Item を、最後のページまで取る。(yanqirenshi/SOGH.next#64)
     // 最後のページまで取り終えたら、その ProjectV2 の Item のうち、今回取れなかったものを、Pool から消す。
     // (途中で失敗したときは、消さない。yanqirenshi/SOGH.next#108)
+    // 取った ProjectV2 も、Pool に入れる。(fields などを、捨てない。items は 1 ページ分だけなので、ProjectV2 の中身には入れない。yanqirenshi/SOGH.next#128)
     async asyncFetchProjectV2ItemsByUserLoginProjectV2Number (login, number) {
         let out = [];
         let project_id = null;
 
-        await this.fetchPages('projectv2items_by_user_login_projectv2_number', { login, number: Number(number) }, (project)=> {
+        await this.fetchPages('projectv2items_by_user_login_projectv2_number', { login, number: Number(number) }, ({ items, ...project })=> {
             project_id = project.id || project_id;
-            out = out.concat(this.connection2ids(project.items, node=> this.node2projectV2Item(node)));
+            this.node2projectV2(project);
+            out = out.concat(this.connection2ids(items, node=> this.node2projectV2Item(node)));
         }, (project)=> project.items);
 
         this.removeProjectV2ItemsExcept(project_id, out);
@@ -373,13 +375,15 @@ export default class Sogh extends Pooler {
     // ProjectV2 の Item を、最後のページまで取る。(yanqirenshi/SOGH.next#64)
     // 最後のページまで取り終えたら、その ProjectV2 の Item のうち、今回取れなかったものを、Pool から消す。
     // (途中で失敗したときは、消さない。yanqirenshi/SOGH.next#108)
+    // 取った ProjectV2 も、Pool に入れる。(fields などを、捨てない。items は 1 ページ分だけなので、ProjectV2 の中身には入れない。yanqirenshi/SOGH.next#128)
     async asyncFetchProjectV2ItemsByOrgLoginProjectV2Number (login, number) {
         let out = [];
         let project_id = null;
 
-        await this.fetchPages('projectv2items_by_org_login_projectv2_number', { org: login, number: Number(number) }, (project)=> {
+        await this.fetchPages('projectv2items_by_org_login_projectv2_number', { org: login, number: Number(number) }, ({ items, ...project })=> {
             project_id = project.id || project_id;
-            out = out.concat(this.connection2ids(project.items, node=> this.node2projectV2Item(node)));
+            this.node2projectV2(project);
+            out = out.concat(this.connection2ids(items, node=> this.node2projectV2Item(node)));
         }, (project)=> project.items);
 
         this.removeProjectV2ItemsExcept(project_id, out);
