@@ -86,7 +86,7 @@ test('クエリの名前は viewer・issues_by_viewer。(viwer・issues_by_viwer
 
 test('項目の部品の名前は、小文字で始まり、途中が大文字。(_ を使わない)', ()=> {
     for (const name of Object.keys(attr)) {
-        if (name === 'NESTED_LIMIT')
+        if (name === 'NESTED_LIMIT' || name === 'PROJECT_FIELDS_LIMIT')
             continue;
 
         assert.match(name, /^[a-z][A-Za-z0-9]*$/, name);

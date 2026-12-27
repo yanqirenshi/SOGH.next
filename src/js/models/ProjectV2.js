@@ -1,4 +1,4 @@
-import GraphQLNode from './GraphQLNode.js';
+import GraphQLNode, { nodesOf } from './GraphQLNode.js';
 import Term from './Term.js';
 
 const priorities = {
@@ -32,6 +32,12 @@ export default class ProjectV2 extends GraphQLNode {
         }
 
         return super.core();
+    }
+    // 日時が同じときも、中身を比べて、違えば重ねる項目。(GraphQLNode の merge(node) を見る)
+    // フィールドの一覧は、あとから取ったもので置き換える。(yanqirenshi/SOGH.next#128)
+    // 少ない一覧で、多い一覧を上書きしないように、どのクエリも、同じ数・同じ項目を取る。(queries/attributes.js の PROJECT_FIELDS_LIMIT)
+    sameTimeKeys () {
+        return ['fields'];
     }
     initReadmeAttributes () {
         this._priority = '?';
@@ -154,8 +160,10 @@ export default class ProjectV2 extends GraphQLNode {
     url () {
         return this._core.url || null;
     }
+    // フィールドの一覧。(JSON の配列)
+    // fields を取っていないとき (Item の project から作ったものなど) は、空の配列。(yanqirenshi/SOGH.next#128)
     fields () {
-        return this._core.fields.nodes || [];
+        return nodesOf(this._core.fields);
     }
     shortDescription () {
         return this._core.shortDescription;

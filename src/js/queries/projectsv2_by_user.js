@@ -7,7 +7,7 @@ const query = `query ($login: String!, $after: String) {
     projectsV2(${attr.pagination()}) {
       nodes {
         ${attr.projectV2()}
-        fields(first: 10) {
+        fields(first: ${attr.PROJECT_FIELDS_LIMIT}) {
           nodes {
             ${attr.projectV2Fields()}
           }

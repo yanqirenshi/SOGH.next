@@ -215,7 +215,7 @@ export default function Fetching () {
             <OL>
               <LI>項目の部品。(<C>queries/attributes.js</C>)
                 <UL>
-                  <LI>「この型からは、この項目を取る」という文字列を返す関数。52 個ある。(ほかに、入れ子の件数の上限 <C>NESTED_LIMIT</C>)</LI>
+                  <LI>「この型からは、この項目を取る」という文字列を返す関数。52 個ある。(ほかに、件数の上限 <C>NESTED_LIMIT</C>・<C>PROJECT_FIELDS_LIMIT</C>)</LI>
                   <LI>型ごとの部品と、その決まりは、「5.2 型ごとの、項目の部品」を見る。</LI>
                 </UL>
               </LI>
@@ -285,6 +285,11 @@ export default function Fetching () {
                   <LI>途中で失敗したときは、消さない。Item が 0 個になったときも、消す。</LI>
                   <LI>消すのは ProjectV2Item のモデルだけ。中身 (Issue など) と、ほかの ProjectV2 の Item は残す。</LI>
                   <LI>ほかの取得 (チームの Item 付き・組織の番号の ProjectV2) は、取る数に上限があるので、消さない。</LI>
+                </UL>
+              </LI>
+              <LI>この 2 つは、取った ProjectV2 (fields・creator・owner を含む) も、Pool に入れる。Item が 0 個のときも入れる。(0.5.0 から。<C>yanqirenshi/SOGH.next#128</C>)
+                <UL>
+                  <LI>items は 1 ページ分だけなので、ProjectV2 の core には入れない。(Item は、<C>itemsInPool()</C> で読む)</LI>
                 </UL>
               </LI>
             </OL>
